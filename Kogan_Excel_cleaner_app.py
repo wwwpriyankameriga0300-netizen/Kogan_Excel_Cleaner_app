@@ -14,53 +14,50 @@ if uploaded_file:
     # remove first 2 scraper columns
     df = df.iloc[:, 2:]
 
-    # clean column names
     df.columns = df.columns.str.strip()
 
-    # ---------- CLEAN PRICE ----------
+    # CLEAN PRICE
     def clean_price(text):
         if pd.isna(text):
             return ""
         text = str(text)
-        m = re.search(r"\$\d+(?:\.\d+)?", text)   # handles $28 or $28.99
+        m = re.search(r"\$\d+(?:\.\d+)?", text)
         return m.group(0) if m else ""
 
     if "Price" in df.columns:
         df["Price"] = df["Price"].apply(clean_price)
 
-    # ---------- FIND IMAGE COLUMN ----------
+    # find image column
     image_col = None
     for col in df.columns:
         if "image" in col.lower():
             image_col = col
             break
 
-    # ---------- EXTRACT LISTING ID ----------
+    # extract Listing ID
     def extract_id(url):
         if pd.isna(url):
             return ""
         url = str(url)
-        m = re.search(r"/([A-Z0-9\-]+)\.", url)
+        m = re.search(r"/images/[^/]+/([^/]+)/", url)
         return m.group(1) if m else ""
 
     if image_col:
         df["Listing ID"] = df[image_col].apply(extract_id)
         df = df.drop(columns=[image_col], errors="ignore")
     else:
-        st.error("Image URL column not found in the uploaded file.")
+        st.error("Image URL column not found")
         st.stop()
 
-    # reorder columns for cleaner output
+    # reorder columns
     cols = ["Product Name", "Price", "Listing ID"]
-    existing_cols = [c for c in cols if c in df.columns]
-    df = df[existing_cols]
+    df = df[[c for c in cols if c in df.columns]]
 
     st.success("File cleaned successfully!")
-
     st.dataframe(df)
 
-    # create downloadable Excel
     output = BytesIO()
+
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df.to_excel(writer, index=False)
 
