@@ -23,16 +23,16 @@ if uploaded_file:
 
     df["Price"] = df["Price"].apply(clean_price)
 
-    # extract ID from image URL
-    def extract_id(url):
-        if pd.isna(url):
-            return ""
-        m = re.search(r"/images/[^/]+/([^/]+)/", str(url))
-        return m.group(1) if m else ""
+    # extract Listing ID from image URL
+def extract_id(url):
+    if pd.isna(url):
+        return ""
+    m = re.search(r"/images/[^/]+/([^/]+)/", str(url))
+    return m.group(1) if m else ""
 
-    df["ID"] = df["Image Url"].apply(extract_id)
+df["Listing ID"] = df["Image Url"].apply(extract_id)
 
-    df = df.drop(columns=["Image Url"], errors="ignore")
+df = df.drop(columns=["Image Url"], errors="ignore")
 
     st.success("File cleaned successfully!")
 
@@ -48,4 +48,5 @@ if uploaded_file:
         data=output.getvalue(),
         file_name="kogan_cleaned.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
     )
